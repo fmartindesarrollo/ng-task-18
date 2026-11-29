@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nice-napi: true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - postcss@8.5.20
