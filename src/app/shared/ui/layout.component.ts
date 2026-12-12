@@ -8,9 +8,16 @@ import { AuthStateService } from '../data-access/auth-state.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink],
   // El template del layout es simplemente un router-outlet, que es donde se renderizará el contenido de la ruta correspondiente
-  template: ` <header class="h-[80px] mb-8 w-full pr-4 pl-4">
+  template: ` <header class="h-[80px] w-full pr-4 pl-4">
       <nav class="flex items-center justify-between h-full">
-        <a routerLink="/projects" class="text-white text-2xl font-bold">Gestor de Tareas</a>
+        <a href="#" class="flex items-center gap-2 mb-6 whitespace-nowrap">
+          <img
+            class="w-8 h-8 shrink-0"
+            src="icon-192.png"
+            alt="Logo Gestor de Tareas"
+          />
+          <span class="text-2xl font-semibold text-white">Gestor de Tareas</span>
+        </a>
         <button
           class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
           type="button"

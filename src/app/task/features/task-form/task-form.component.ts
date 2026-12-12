@@ -3,16 +3,16 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task, TaskCreate, TaskService } from '../../data-access/task.service';
 import { toast } from 'ngx-sonner';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-task-form',
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './task-form.component.html',
-  providers: [TaskService]
+  providers: [TaskService],
 })
-export default class TaskFormComponent{
-
+export default class TaskFormComponent {
   private _formBuilder = inject(FormBuilder);
   private _taskService = inject(TaskService);
   private _router = inject(Router);
@@ -28,21 +28,20 @@ export default class TaskFormComponent{
     completed: this._formBuilder.control(false),
   });
 
-  constructor(){
+  constructor(private location: Location) {
     effect(() => {
       const taskId = this.idTask();
-      if(taskId){
+      if (taskId) {
         this.getTask(taskId);
       }
     });
   }
 
-  async getTask(id: string){
-
+  async getTask(id: string) {
     //Llama al servicio para recuperar la tarea a partir del id
     const taskSnapshot = await this._taskService.getTask(this.idProject(), id);
 
-    if(!taskSnapshot){
+    if (!taskSnapshot) {
       return;
     }
 
@@ -68,10 +67,10 @@ export default class TaskFormComponent{
       };
 
       const taskId = this.idTask();
-      if(taskId){
+      if (taskId) {
         // Llamar al servicio para actualizar una tarea existente.
         await this._taskService.update(this.idProject(), task, taskId);
-      }else{
+      } else {
         // Llamar al servicio para crear la nueva tarea.
         await this._taskService.create(this.idProject(), task);
       }
@@ -82,8 +81,13 @@ export default class TaskFormComponent{
     } catch (error) {
       console.error('Error creando tarea:', error);
       toast.error('Error creando tarea');
-    } finally{
+    } finally {
       this.loading.set(false);
     }
+  }
+
+  //Retorna a la pantalla de Tareas
+  goBack() {
+    this.location.back();
   }
 }

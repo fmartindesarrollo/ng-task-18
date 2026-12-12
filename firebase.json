@@ -1,1 +1,16 @@
-{}
+{
+  "hosting": {
+    "public": "dist\\ng-task-18\\browser",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

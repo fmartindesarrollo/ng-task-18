@@ -6,23 +6,102 @@
       class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
     >
       <tr>
-        <th scope="col" class="w-3/4 px-6 py-3">Titulo</th>
-        <th scope="col" class="px-6 py-3 whitespace-nowrap">Completado</th>
-        <th scope="col" class="px-6 py-3"></th>
+        <th scope="col" class="w-[70%] px-2 py-3 sm:px-6">Tarea</th>
+        <th
+          scope="col"
+          class="w-[10%] whitespace-nowrap px-1 py-3 text-center sm:px-3"
+          aria-label="Completado"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="icon icon-tabler icons-tabler-outline icon-tabler-circle-check"
+            aria-hidden="true"
+          >
+            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+            <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+            <path d="m9 12l2 2l4 -4" />
+          </svg>
+        </th>
+        <th scope="col" class="w-[20%] px-1 py-3 sm:px-3"></th>
       </tr>
     </thead>
     <tbody>
-      @for (item of tasks(); track $index) {
+      @for (item of visibleTasks(); track item.id) {
         <tr
           class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
         >
-          <td class="w-3/4 px-6 py-4">{{ item.title }}</td>
-          <td class="px-6 py-4 whitespace-nowrap">
-            {{ item.completed ? "Completado" : "Pendiente" }}
+          <td class="w-[70%] break-words px-2 py-4 sm:px-6">
+            {{ item.title }}
           </td>
-          <td class="px-6 py-4">
-            <div class="flex items-center gap-1">
-              <a [routerLink]="['/projects', projectId(), 'tasks', 'edit', item.id]">
+          <td class="w-[10%] whitespace-nowrap px-1 py-4 text-center sm:px-3">
+            @if (item.completed) {
+              <a>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-x"
+                >
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <path
+                    d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"
+                  />
+                  <path
+                    d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"
+                  />
+                  <path d="M10 12l4 4m0 -4l-4 4" />
+                </svg>
+              </a>
+            } @else {
+              <a>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard"
+                >
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <path
+                    d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"
+                  />
+                  <path
+                    d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"
+                  />
+                </svg>
+              </a>
+            }
+          </td>
+          <td class="w-[20%] px-1 py-4 sm:px-3">
+            <div class="flex items-center justify-center gap-1">
+              <a
+                [routerLink]="[
+                  '/projects',
+                  projectId(),
+                  'tasks',
+                  'edit',
+                  item.id,
+                ]"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -83,4 +162,64 @@
       }
     </tbody>
   </table>
+  @if (totalPages() > 1) {
+    <div
+      class="flex flex-col gap-3 border-t border-gray-200 bg-white px-2 py-3 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <span class="text-sm text-gray-700 dark:text-gray-400">
+        Mostrando
+        <span class="font-semibold text-gray-900 dark:text-white">
+          {{ firstDisplayedTask() }}-{{ lastDisplayedTask() }}
+        </span>
+        de
+        <span class="font-semibold text-gray-900 dark:text-white">
+          {{ tasks().length }}
+        </span>
+        tareas
+      </span>
+      <nav aria-label="Paginación de tareas">
+        <ul class="flex flex-wrap justify-center -space-x-px text-sm">
+          <li>
+            <button
+              type="button"
+              class="flex h-8 items-center justify-center rounded-s-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+              [disabled]="displayedPage() === 1"
+              (click)="goToPage(displayedPage() - 1)"
+            >
+              Anterior
+            </button>
+          </li>
+          @for (page of pageNumbers(); track page) {
+            <li>
+              <button
+                type="button"
+                class="flex h-8 w-8 items-center justify-center border border-gray-300 leading-tight hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"
+                [class.bg-blue-50]="displayedPage() === page"
+                [class.text-blue-600]="displayedPage() === page"
+                [class.text-gray-500]="displayedPage() !== page"
+                [class.dark:bg-gray-700]="displayedPage() === page"
+                [class.dark:text-white]="displayedPage() === page"
+                [class.dark:text-gray-400]="displayedPage() !== page"
+                [attr.aria-current]="displayedPage() === page ? 'page' : null"
+                [attr.aria-label]="'Página ' + page"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            </li>
+          }
+          <li>
+            <button
+              type="button"
+              class="flex h-8 items-center justify-center rounded-e-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+              [disabled]="displayedPage() === totalPages()"
+              (click)="goToPage(displayedPage() + 1)"
+            >
+              Siguiente
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  }
 </div>

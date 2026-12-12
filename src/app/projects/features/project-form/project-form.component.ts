@@ -1,19 +1,22 @@
-import {Component, effect, inject, input, signal} from '@angular/core';
-import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {TaskService} from '../../../task/data-access/task.service';
-import {Router} from '@angular/router';
-import {Project, ProjectCreate, ProjectService} from '../../data-access/project.service';
-import {toast} from 'ngx-sonner';
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import {
+  Project,
+  ProjectCreate,
+  ProjectService,
+} from '../../data-access/project.service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './project-form.component.html',
-  providers: [ProjectService]
+  providers: [ProjectService],
 })
 export default class ProjectFormComponent {
-
   private _formBuilder = inject(FormBuilder);
   private _projectService = inject(ProjectService);
   private _router = inject(Router);
@@ -28,13 +31,13 @@ export default class ProjectFormComponent {
     description: this._formBuilder.control('', Validators.maxLength(40)),
   });
 
-  constructor() {
+  constructor(private location: Location) {
     effect(() => {
       const projectId = this.idProject();
       if (projectId) {
         this.getProject(projectId);
       }
-    })
+    });
   }
 
   async getProject(id: string) {
@@ -58,29 +61,37 @@ export default class ProjectFormComponent {
     }
 
     try {
-    //Crear un objeto de tipo Project a partir de los datos del formulario
-    const project : ProjectCreate = {
-      title: this.form.value.title ?? '',
-      description: this.form.value.description ?? ''
-    };
+      //Crear un objeto de tipo Project a partir de los datos del formulario
+      const project: ProjectCreate = {
+        title: this.form.value.title ?? '',
+        description: this.form.value.description ?? '',
+      };
 
-    const projectId = this.idProject();
-    if (projectId) {
-      //Si existe un id de proyecto, se llama al servicio para actualizar el proyecto existente
-      await this._projectService.update(project, projectId);
-    } else {
-      //Si no existe un id de proyecto, se llama al servicio para crear un nuevo proyecto
-      await this._projectService.create(project);
-    }
+      const projectId = this.idProject();
+      if (projectId) {
+        //Si existe un id de proyecto, se llama al servicio para actualizar el proyecto existente
+        await this._projectService.update(project, projectId);
+      } else {
+        //Si no existe un id de proyecto, se llama al servicio para crear un nuevo proyecto
+        await this._projectService.create(project);
+      }
 
-    toast.success(`Proyecto ${projectId ? 'actualizado' : 'creado'} correctamente`);
-    this._router.navigate(['/projects']);
-
+      toast.success(
+        `Proyecto ${projectId ? 'actualizado' : 'creado'} correctamente`,
+      );
+      this._router.navigate(['/projects']);
     } catch (error) {
       console.error('Error al guardar el proyecto:', error);
       toast.error('Error al guardar el proyecto');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /**
+   * Retorna a la página de proyectos
+   */
+  goBack() {
+    this.location.back();
   }
 }

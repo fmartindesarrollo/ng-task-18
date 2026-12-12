@@ -9,7 +9,8 @@ import {
   updateDoc,
   deleteDoc,
   query,
-  where
+  where,
+  orderBy,
 } from '@angular/fire/firestore';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, Observable, switchMap, tap, throwError } from 'rxjs';
@@ -44,6 +45,8 @@ export class TaskService {
               query(
                 this._tasksCollection(id),
                 where('userId', '==', this._authState.currentUser?.uid),
+                orderBy('completed', 'asc'),
+                orderBy('creationDate', 'asc'),
               ),
               { idField: 'id' },
             ) as Observable<Task[]>
@@ -72,11 +75,16 @@ export class TaskService {
     return addDoc(this._tasksCollection(projectId), {
       ...taskNew,
       userId: this._authState.currentUser?.uid,
+      creationDate: Date.now()
     });
   }
 
   // Método para actualizar una tarea existente en Firestore
-  public update(projectId: string, task: TaskCreate, id: string): Promise<void> {
+  public update(
+    projectId: string,
+    task: TaskCreate,
+    id: string,
+  ): Promise<void> {
     //Obtener la referencia al documento
     const docRef = doc(this._tasksCollection(projectId), id);
     return updateDoc(docRef, {

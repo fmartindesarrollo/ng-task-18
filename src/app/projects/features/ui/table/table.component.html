@@ -1,28 +1,34 @@
 <div class="relative overflow-x-auto py-5">
   <table
-    class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
+    class="w-full table-fixed text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
   >
     <thead
       class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
     >
       <tr>
-        <th scope="col" class="w-1/3 px-6 py-3">Titulo</th>
-        <th scope="col" class="w-2/3 px-6 py-3">Descripción</th>
-        <th scope="col" class="w-px whitespace-nowrap px-6 py-3"></th>
+        <th scope="col" class="w-[30%] px-2 py-3 sm:px-6">Proyecto</th>
+        <th scope="col" class="w-[45%] px-2 py-3 sm:px-6">Descripción</th>
+        <th scope="col" class="w-[25%] px-1 py-3 sm:px-3"></th>
       </tr>
     </thead>
     <tbody>
-      @for (item of projects(); track $index) {
+      @for (item of visibleProjects(); track item.id) {
         <tr
           class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
         >
-          <td class="w-1/3 px-6 py-4">{{ item.title }}</td>
-          <td class="w-px whitespace-nowrap px-6 py-4">
+          <td class="w-[30%] break-words px-2 py-4 sm:px-6">
+            {{ item.title }}
+          </td>
+          <td class="w-[45%] break-words px-2 py-4 sm:px-6">
             {{ item.description }}
           </td>
-          <td class="w-2/3 px-6 py-4">
-            <div class="flex items-center gap-1">
-              <a [routerLink]="['/projects', 'edit', item.id]">
+          <td class="w-[25%] px-1 py-4 text-center sm:px-3">
+            <div class="flex items-center justify-center gap-0.5">
+              <a
+                [routerLink]="['/projects', 'edit', item.id]"
+                class="flex h-7 w-7 shrink-0 items-center justify-center"
+                aria-label="Editar proyecto"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -45,7 +51,11 @@
                   <path d="M16 5l3 3" />
                 </svg>
               </a>
-              <a (click)="onClickEliminar(item.id)" class="cursor-pointer">
+              <a
+                (click)="onClickEliminar(item.id)"
+                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center"
+                aria-label="Eliminar proyecto"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -66,7 +76,11 @@
                   <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
                 </svg>
               </a>
-              <a [routerLink]="['/projects', item.id, 'tasks']" class="cursor-pointer">
+              <a
+                [routerLink]="['/projects', item.id, 'tasks']"
+                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center"
+                aria-label="Ver tareas del proyecto"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -107,4 +121,64 @@
       }
     </tbody>
   </table>
+  @if (totalPages() > 1) {
+    <div
+      class="flex flex-col gap-3 border-t border-gray-200 bg-white px-2 py-3 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <span class="text-sm text-gray-700 dark:text-gray-400">
+        Mostrando
+        <span class="font-semibold text-gray-900 dark:text-white">
+          {{ firstDisplayedProject() }}-{{ lastDisplayedProject() }}
+        </span>
+        de
+        <span class="font-semibold text-gray-900 dark:text-white">
+          {{ projects().length }}
+        </span>
+        proyectos
+      </span>
+      <nav aria-label="Paginación de proyectos">
+        <ul class="flex flex-wrap justify-center -space-x-px text-sm">
+          <li>
+            <button
+              type="button"
+              class="flex h-8 items-center justify-center rounded-s-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+              [disabled]="displayedPage() === 1"
+              (click)="goToPage(displayedPage() - 1)"
+            >
+              Anterior
+            </button>
+          </li>
+          @for (page of pageNumbers(); track page) {
+            <li>
+              <button
+                type="button"
+                class="flex h-8 w-8 items-center justify-center border border-gray-300 leading-tight hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"
+                [class.bg-blue-50]="displayedPage() === page"
+                [class.text-blue-600]="displayedPage() === page"
+                [class.text-gray-500]="displayedPage() !== page"
+                [class.dark:bg-gray-700]="displayedPage() === page"
+                [class.dark:text-white]="displayedPage() === page"
+                [class.dark:text-gray-400]="displayedPage() !== page"
+                [attr.aria-current]="displayedPage() === page ? 'page' : null"
+                [attr.aria-label]="'Página ' + page"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            </li>
+          }
+          <li>
+            <button
+              type="button"
+              class="flex h-8 items-center justify-center rounded-e-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+              [disabled]="displayedPage() === totalPages()"
+              (click)="goToPage(displayedPage() + 1)"
+            >
+              Siguiente
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  }
 </div>

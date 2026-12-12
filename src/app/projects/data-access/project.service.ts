@@ -4,7 +4,7 @@ import {
   collection,
   collectionData, deleteDoc, doc,
   Firestore, getDoc,
-  query, updateDoc,
+  orderBy, query, updateDoc,
   where,
 } from '@angular/fire/firestore';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -36,6 +36,7 @@ export class ProjectService {
   private _query = query(
     this._collection,
     where('userId', '==', this._authState.currentUser?.uid),
+    orderBy('title', 'asc'),
   );
 
   loading = signal<boolean>(true);
@@ -62,7 +63,8 @@ export class ProjectService {
     // Agregar un nuevo documento a la colección de proyectos
    return addDoc(this._collection, {
       ...projectNew,
-      userId: this._authState.currentUser?.uid
+      userId: this._authState.currentUser?.uid,
+      creationDate: Date.now()
     });
   }
 
