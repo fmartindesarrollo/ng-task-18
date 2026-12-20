@@ -1,47 +1,56 @@
-<section class="mx-auto w-full max-w-screen-md text-white pr-2 pl-2">
-  <form class="space-y-4 md:space-y-6" [formGroup]="form" (ngSubmit)="submit()">
+<section class="mx-auto w-full max-w-[640px] px-4 pb-12 pt-8 sm:px-5 md:pt-12">
+  <h1 class="font-serif text-3xl leading-9 text-tinta">
+    {{ idTask() ? 'Editar tarea' : 'Nueva tarea' }}
+  </h1>
+
+  <form class="mt-8 space-y-6" [formGroup]="form" (ngSubmit)="submit()">
     <div>
-      <label
-        for="title"
-        class="block mb-2 text-sm font-medium text-gray-900 text-white"
-        >Título</label
-      >
+      <label for="title" class="mb-2 block text-[13px] font-medium text-tinta">
+        Título
+      </label>
       <input
         type="text"
         name="title"
         id="title"
         maxlength="70"
-        class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        autocomplete="off"
+        class="block h-12 w-full rounded-md border border-linea bg-superficie px-3 text-base text-tinta placeholder:text-tinta-suave/70 focus:border-petroleo"
         formControlName="title"
       />
-      @if (form.controls.title.hasError("required") && form.controls.title.touched) {
-        <small class="text-red-500">El título es requerido</small>
+      @if (
+        form.controls.title.hasError('required') &&
+        form.controls.title.touched
+      ) {
+        <p class="mt-2 text-[13px] text-peligro">El título es requerido</p>
       }
     </div>
+
     <div>
-      <label class="inline-flex items-center cursor-pointer">
-        <input type="checkbox" class="sr-only peer" formControlName="completed"/>
-        <div
-          class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 dark:peer-checked:bg-blue-600"
-        ></div>
-        <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300 text-white"
-          >Completada</span
-        >
+      <label class="inline-flex cursor-pointer items-center gap-3">
+        <input type="checkbox" class="peer sr-only" formControlName="completed" />
+        <span
+          class="relative h-6 w-11 rounded-full bg-linea transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-superficie after:transition-transform after:content-[''] peer-checked:bg-petroleo peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-petroleo"
+          aria-hidden="true"
+        ></span>
+        <span class="text-sm font-medium text-tinta">Completada</span>
       </label>
     </div>
-    <button
-    [disabled]="loading()"
-      type="submit"
-      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-    >
-      {{loading() ? 'Guardando tarea...' : 'Guardar'}}
-    </button>
-    <button
-      type="button"
-      (click)="goBack()"
-      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 ml-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+
+    <div class="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center">
+      <button
+        [disabled]="loading()"
+        type="submit"
+        class="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-petroleo px-5 text-sm font-medium text-sobre-petroleo transition-colors hover:bg-petroleo-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
-      Cancelar
-    </button>
+        {{ loading() ? 'Guardando tarea…' : 'Guardar' }}
+      </button>
+      <button
+        type="button"
+        (click)="goBack()"
+        class="inline-flex min-h-12 w-full items-center justify-center rounded-md px-5 text-sm font-medium text-tinta-suave transition-colors hover:bg-hover hover:text-tinta sm:w-auto"
+      >
+        Cancelar
+      </button>
+    </div>
   </form>
 </section>

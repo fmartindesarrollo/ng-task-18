@@ -1,183 +1,252 @@
-<div class="relative overflow-x-auto py-5">
-  <table
-    class="w-full table-fixed text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
+<div class="pb-10">
+  <div
+    class="hidden border-b border-linea pb-2 md:grid md:grid-cols-[72px_minmax(0,1fr)_auto] md:gap-6"
   >
-    <thead
-      class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
-    >
-      <tr>
-        <th scope="col" class="w-[30%] px-2 py-3 sm:px-6">Proyecto</th>
-        <th scope="col" class="w-[45%] px-2 py-3 sm:px-6">Descripción</th>
-        <th scope="col" class="w-[25%] px-1 py-3 sm:px-3"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (item of visibleProjects(); track item.id) {
-        <tr
-          class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
+    <span class="text-[13px] text-tinta-suave">Creado</span>
+    <span class="text-[13px] text-tinta-suave">Proyecto</span>
+    <span class="text-right text-[13px] text-tinta-suave">Acciones</span>
+  </div>
+
+  <ul class="divide-y divide-linea border-y border-linea md:border-t-0">
+    @for (item of visibleProjects(); track item.id) {
+      <li
+        class="py-4 md:grid md:grid-cols-[72px_minmax(0,1fr)_auto] md:items-start md:gap-6"
+      >
+        <span
+          class="hidden pt-1 text-[13px] tabular-nums text-tinta-suave md:block"
         >
-          <td class="w-[30%] break-words px-2 py-4 sm:px-6">
-            {{ item.title }}
-          </td>
-          <td class="w-[45%] break-words px-2 py-4 sm:px-6">
-            {{ item.description }}
-          </td>
-          <td class="w-[25%] px-1 py-4 text-center sm:px-3">
-            <div class="flex items-center justify-center gap-0.5">
-              <a
-                [routerLink]="['/projects', 'edit', item.id]"
-                class="flex h-7 w-7 shrink-0 items-center justify-center"
-                aria-label="Editar proyecto"
+          {{ formatDate(item.creationDate) }}
+        </span>
+
+        <div class="min-w-0">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="min-w-0 break-words font-serif text-xl leading-7 text-tinta">
+              {{ item.title }}
+            </h2>
+
+            <details class="relative shrink-0 md:hidden">
+              <summary
+                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-tinta-suave transition-colors hover:bg-hover"
+                [attr.aria-label]="'Acciones para ' + item.title"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
+                  width="20"
+                  height="20"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  class="icon icon-tabler icons-tabler-outline icon-tabler-edit"
+                  aria-hidden="true"
                 >
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                  />
-                  <path
-                    d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415"
-                  />
-                  <path d="M16 5l3 3" />
+                  <circle cx="5" cy="12" r="1" />
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
                 </svg>
-              </a>
-              <a
-                (click)="onClickEliminar(item.id)"
-                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center"
-                aria-label="Eliminar proyecto"
+              </summary>
+              <div
+                class="absolute right-0 top-full z-20 mt-1 w-40 rounded-md border border-linea bg-superficie p-1 shadow-lg"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon icon-tabler icons-tabler-outline icon-tabler-trash"
+                <a
+                  [routerLink]="['/projects', 'edit', item.id]"
+                  queryParamsHandling="preserve"
+                  (click)="closeMenu($event)"
+                  [attr.aria-label]="'Editar ' + item.title"
+                  class="flex min-h-12 items-center rounded px-3 text-sm text-tinta hover:bg-hover"
                 >
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path d="M4 7l16 0" />
-                  <path d="M10 11l0 6" />
-                  <path d="M14 11l0 6" />
-                  <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                  <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                </svg>
-              </a>
-              <a
-                [routerLink]="['/projects', item.id, 'tasks']"
-                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center"
-                aria-label="Ver tareas del proyecto"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-check"
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  (click)="closeMenu($event); onClickEliminar(item)"
+                  [attr.aria-label]="'Eliminar ' + item.title"
+                  class="flex min-h-12 w-full items-center rounded px-3 text-left text-sm text-peligro hover:bg-hover"
                 >
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"
-                  />
-                  <path
-                    d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"
-                  />
-                  <path d="M9 14l2 2l4 -4" />
-                </svg>
-              </a>
-            </div>
-          </td>
-        </tr>
-      } @empty {
-        <tr
-          class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
+                  Eliminar
+                </button>
+              </div>
+            </details>
+          </div>
+
+          @if (item.description) {
+            <p
+              class="mt-1 line-clamp-2 max-w-[65ch] break-words text-[15px] leading-6 text-tinta-suave"
+            >
+              {{ item.description }}
+            </p>
+          }
+
+          <div class="mt-2 flex items-center justify-between gap-4 md:hidden">
+            <span class="text-[13px] tabular-nums text-tinta-suave">
+              {{ formatDate(item.creationDate) }}
+            </span>
+            <a
+              [routerLink]="['/projects', item.id, 'tasks']"
+              [queryParams]="{
+                projectsPage:
+                  displayedPage() > 1 ? displayedPage() : null,
+              }"
+              [attr.aria-label]="'Ver tareas de ' + item.title"
+              class="inline-flex min-h-11 items-center text-[13px] font-medium text-petroleo underline-offset-4 hover:underline"
+            >
+              Ver tareas
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="hidden items-center gap-4 justify-self-end pt-1 md:flex"
         >
-          <td
-            colspan="4"
-            scope="row"
-            class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white text-center"
+          <a
+            [routerLink]="['/projects', 'edit', item.id]"
+            queryParamsHandling="preserve"
+            [attr.aria-label]="'Editar ' + item.title"
+            class="inline-flex min-h-11 items-center text-sm text-tinta-suave underline-offset-4 hover:text-tinta hover:underline"
           >
-            No hay proyectos
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+            Editar
+          </a>
+          <button
+            type="button"
+            (click)="onClickEliminar(item)"
+            [attr.aria-label]="'Eliminar ' + item.title"
+            class="inline-flex min-h-11 items-center text-sm text-tinta-suave underline-offset-4 hover:text-peligro hover:underline"
+          >
+            Eliminar
+          </button>
+          <a
+            [routerLink]="['/projects', item.id, 'tasks']"
+            [queryParams]="{
+              projectsPage: displayedPage() > 1 ? displayedPage() : null,
+            }"
+            [attr.aria-label]="'Ver tareas de ' + item.title"
+            class="inline-flex min-h-11 items-center text-sm font-medium text-petroleo underline-offset-4 hover:underline"
+          >
+            Ver tareas
+          </a>
+        </div>
+      </li>
+    } @empty {
+      <li class="py-12 text-center">
+        <p class="font-serif text-xl text-tinta">Todavía no hay proyectos</p>
+        <p class="mt-2 text-sm text-tinta-suave">
+          Crea el primero para empezar.
+        </p>
+        <a
+          routerLink="/projects/new"
+          queryParamsHandling="preserve"
+          class="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-petroleo px-4 text-sm font-medium text-sobre-petroleo transition-colors hover:bg-petroleo-hover"
+        >
+          Nuevo proyecto
+        </a>
+      </li>
+    }
+  </ul>
+
   @if (totalPages() > 1) {
     <div
-      class="flex flex-col gap-3 border-t border-gray-200 bg-white px-2 py-3 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between"
+      class="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
     >
-      <span class="text-sm text-gray-700 dark:text-gray-400">
+      <span class="text-sm text-tinta-suave">
         Mostrando
-        <span class="font-semibold text-gray-900 dark:text-white">
-          {{ firstDisplayedProject() }}-{{ lastDisplayedProject() }}
+        <span class="font-medium text-tinta">
+          {{ firstDisplayedProject() }}–{{ lastDisplayedProject() }}
         </span>
         de
-        <span class="font-semibold text-gray-900 dark:text-white">
-          {{ projects().length }}
-        </span>
-        proyectos
+        <span class="font-medium text-tinta">{{ projects().length }}</span>
       </span>
-      <nav aria-label="Paginación de proyectos">
-        <ul class="flex flex-wrap justify-center -space-x-px text-sm">
-          <li>
-            <button
-              type="button"
-              class="flex h-8 items-center justify-center rounded-s-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-              [disabled]="displayedPage() === 1"
-              (click)="goToPage(displayedPage() - 1)"
-            >
-              Anterior
-            </button>
-          </li>
-          @for (page of pageNumbers(); track page) {
-            <li>
-              <button
-                type="button"
-                class="flex h-8 w-8 items-center justify-center border border-gray-300 leading-tight hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"
-                [class.bg-blue-50]="displayedPage() === page"
-                [class.text-blue-600]="displayedPage() === page"
-                [class.text-gray-500]="displayedPage() !== page"
-                [class.dark:bg-gray-700]="displayedPage() === page"
-                [class.dark:text-white]="displayedPage() === page"
-                [class.dark:text-gray-400]="displayedPage() !== page"
-                [attr.aria-current]="displayedPage() === page ? 'page' : null"
-                [attr.aria-label]="'Página ' + page"
-                (click)="goToPage(page)"
-              >
-                {{ page }}
-              </button>
-            </li>
-          }
-          <li>
-            <button
-              type="button"
-              class="flex h-8 items-center justify-center rounded-e-lg border border-gray-300 bg-white px-3 leading-tight text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-              [disabled]="displayedPage() === totalPages()"
-              (click)="goToPage(displayedPage() + 1)"
-            >
-              Siguiente
-            </button>
-          </li>
-        </ul>
+
+      <nav
+        class="flex items-center justify-between gap-3 md:hidden"
+        aria-label="Paginación de proyectos"
+      >
+        <button
+          type="button"
+          [disabled]="displayedPage() === 1"
+          (click)="goToPage(displayedPage() - 1)"
+          aria-label="Página anterior"
+          class="flex h-11 w-11 items-center justify-center rounded-md text-tinta-suave transition-colors hover:bg-hover hover:text-tinta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <span class="text-sm tabular-nums text-tinta-suave">
+          Página {{ displayedPage() }} de {{ totalPages() }}
+        </span>
+        <button
+          type="button"
+          [disabled]="displayedPage() === totalPages()"
+          (click)="goToPage(displayedPage() + 1)"
+          aria-label="Página siguiente"
+          class="flex h-11 w-11 items-center justify-center rounded-md text-tinta-suave transition-colors hover:bg-hover hover:text-tinta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </nav>
+
+      <nav
+        class="hidden items-center gap-1 md:flex"
+        aria-label="Paginación de proyectos"
+      >
+        <button
+          type="button"
+          [disabled]="displayedPage() === 1"
+          (click)="goToPage(displayedPage() - 1)"
+          class="inline-flex h-11 items-center px-3 text-sm text-tinta-suave hover:text-tinta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-tinta-suave"
+        >
+          Anterior
+        </button>
+        @for (page of pageNumbers(); track page) {
+          <button
+            type="button"
+            [attr.aria-current]="displayedPage() === page ? 'page' : null"
+            [attr.aria-label]="'Página ' + page"
+            (click)="goToPage(page)"
+            class="inline-flex h-11 w-11 items-center justify-center text-sm tabular-nums underline-offset-4 hover:text-tinta"
+            [class.font-semibold]="displayedPage() === page"
+            [class.text-tinta]="displayedPage() === page"
+            [class.underline]="displayedPage() === page"
+            [class.decoration-2]="displayedPage() === page"
+            [class.decoration-petroleo]="displayedPage() === page"
+            [class.text-tinta-suave]="displayedPage() !== page"
+          >
+            {{ page }}
+          </button>
+        }
+        <button
+          type="button"
+          [disabled]="displayedPage() === totalPages()"
+          (click)="goToPage(displayedPage() + 1)"
+          class="inline-flex h-11 items-center px-3 text-sm text-tinta-suave hover:text-tinta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-tinta-suave"
+        >
+          Siguiente
+        </button>
       </nav>
     </div>
   }

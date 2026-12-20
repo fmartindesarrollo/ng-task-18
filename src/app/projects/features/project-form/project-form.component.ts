@@ -61,6 +61,8 @@ export default class ProjectFormComponent {
     }
 
     try {
+      this.loading.set(true);
+
       //Crear un objeto de tipo Project a partir de los datos del formulario
       const project: ProjectCreate = {
         title: this.form.value.title ?? '',
@@ -79,7 +81,7 @@ export default class ProjectFormComponent {
       toast.success(
         `Proyecto ${projectId ? 'actualizado' : 'creado'} correctamente`,
       );
-      this._router.navigate(['/projects']);
+      this._router.navigate(['/projects'], { queryParamsHandling: 'preserve' });
     } catch (error) {
       console.error('Error al guardar el proyecto:', error);
       toast.error('Error al guardar el proyecto');

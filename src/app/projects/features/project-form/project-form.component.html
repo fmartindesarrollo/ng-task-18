@@ -1,48 +1,63 @@
-<section class="mx-auto w-full max-w-screen-md text-white pr-2 pl-2">
-  <form class="space-y-4 md:space-y-6" [formGroup]="form" (ngSubmit)="submit()">
+<section class="mx-auto w-full max-w-[640px] px-4 pb-12 pt-8 sm:px-5 md:pt-12">
+  <h1 class="font-serif text-3xl leading-9 text-tinta">
+    {{ idProject() ? 'Editar proyecto' : 'Nuevo proyecto' }}
+  </h1>
+
+  <form class="mt-8 space-y-6" [formGroup]="form" (ngSubmit)="submit()">
     <div>
-      <label
-        for="title"
-        class="block mb-2 text-sm font-medium text-gray-900 text-white"
-      >Título</label
-      >
+      <label for="title" class="mb-2 block text-[13px] font-medium text-tinta">
+        Título
+      </label>
       <input
         type="text"
         name="title"
         id="title"
         maxlength="30"
-        class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        autocomplete="off"
+        class="block h-12 w-full rounded-md border border-linea bg-superficie px-3 text-base text-tinta placeholder:text-tinta-suave/70 focus:border-petroleo"
         formControlName="title"
       />
+      @if (
+        form.controls.title.hasError('required') &&
+        form.controls.title.touched
+      ) {
+        <p class="mt-2 text-[13px] text-peligro">El título es requerido</p>
+      }
     </div>
+
     <div>
       <label
         for="description"
-        class="block mb-2 text-sm font-medium text-gray-900 text-white"
-      >Descripción</label
+        class="mb-2 block text-[13px] font-medium text-tinta"
       >
+        Descripción
+      </label>
       <input
         type="text"
         name="description"
         id="description"
         maxlength="40"
-        class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        autocomplete="off"
+        class="block h-12 w-full rounded-md border border-linea bg-superficie px-3 text-base text-tinta placeholder:text-tinta-suave/70 focus:border-petroleo"
         formControlName="description"
       />
     </div>
 
-    <button
-      [disabled]="loading()"
-      type="submit"
-      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-    >
-      {{loading() ? 'Guardando proyecto...' : 'Guardar'}}
-    </button>
-    <button
-      type="button"
-      (click)="goBack()"
-      class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 ml-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-      Cancelar
-    </button>
+    <div class="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center">
+      <button
+        [disabled]="loading()"
+        type="submit"
+        class="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-petroleo px-5 text-sm font-medium text-sobre-petroleo transition-colors hover:bg-petroleo-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+      >
+        {{ loading() ? 'Guardando proyecto…' : 'Guardar' }}
+      </button>
+      <button
+        type="button"
+        (click)="goBack()"
+        class="inline-flex min-h-12 w-full items-center justify-center rounded-md px-5 text-sm font-medium text-tinta-suave transition-colors hover:bg-hover hover:text-tinta sm:w-auto"
+      >
+        Cancelar
+      </button>
+    </div>
   </form>
 </section>

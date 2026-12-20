@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Auth } from '@angular/fire/auth';
 
-import { SignUpComponent } from './sign-up.component';
+import SignUpComponent from './sign-up.component';
 
 describe('SignUpComponent', () => {
   let component: SignUpComponent;
@@ -8,9 +10,9 @@ describe('SignUpComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SignUpComponent]
-    })
-    .compileComponents();
+      imports: [SignUpComponent],
+      providers: [provideRouter([]), { provide: Auth, useValue: {} }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SignUpComponent);
     component = fixture.componentInstance;

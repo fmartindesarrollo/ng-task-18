@@ -48,3 +48,6 @@ Thumbs.db
 
 # Local application configuration
 /src/environments/environment.local.ts
+/.claude
+/CLAUDE.md
+/documentos

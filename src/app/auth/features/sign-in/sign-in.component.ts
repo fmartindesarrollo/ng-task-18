@@ -5,6 +5,7 @@ import { isEmailError, isRequired } from '../../utils/validators';
 import { AuthService } from '../../data-access/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { GoogleButtonComponent } from '../../ui/google-button/google-button.component';
+import { BrandComponent } from '../../../shared/ui/brand.component';
 
 interface FormSigIn {
   email: FormControl<string | null>;
@@ -17,7 +18,7 @@ interface FormSigIn {
 @Component({
   selector: 'app-sign-in',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, GoogleButtonComponent],
+  imports: [ReactiveFormsModule, RouterLink, GoogleButtonComponent, BrandComponent],
   templateUrl: './sign-in.component.html',
   styles: ``
 })

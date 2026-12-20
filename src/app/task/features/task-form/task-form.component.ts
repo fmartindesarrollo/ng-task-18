@@ -77,7 +77,9 @@ export default class TaskFormComponent {
 
       toast.success(`Tarea ${taskId ? 'actualizada' : 'creada'} con éxito`);
 
-      this._router.navigate(['/projects', this.idProject(), 'tasks']);
+      this._router.navigate(['/projects', this.idProject(), 'tasks'], {
+        queryParamsHandling: 'preserve',
+      });
     } catch (error) {
       console.error('Error creando tarea:', error);
       toast.error('Error creando tarea');

@@ -20,6 +20,7 @@ export interface Task {
   id: string;
   title: string;
   completed: boolean;
+  creationDate?: number;
 }
 
 // Omitir el campo 'id' al crear una nueva tarea

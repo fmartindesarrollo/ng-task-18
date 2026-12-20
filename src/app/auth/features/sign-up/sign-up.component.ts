@@ -3,7 +3,8 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from "@angu
 import { isEmailError, isRequired } from '../../utils/validators';
 import { AuthService } from '../../data-access/auth.service';
 import { toast } from 'ngx-sonner';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { BrandComponent } from '../../../shared/ui/brand.component';
 
 interface FormSigUp {
   email: FormControl<string | null>;
@@ -16,7 +17,7 @@ interface FormSigUp {
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, BrandComponent],
   templateUrl: './sign-up.component.html'
 })
 export default class SignUpComponent {

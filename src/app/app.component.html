@@ -1,8 +1,9 @@
 <ngx-sonner-toaster
-  position="top-right"
+  [position]="toasterPosition()"
+  [offset]="toasterOffset()"
   theme="system"
-  duration="5000"
-  maxToasts="5"
+  [duration]="5000"
+  [visibleToasts]="5"
 />
 
 <router-outlet />

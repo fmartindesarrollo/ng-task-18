@@ -1,13 +1,21 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, Signal, signal } from '@angular/core';
 import {
   addDoc,
   collection,
-  collectionData, deleteDoc, doc,
-  Firestore, getDoc,
-  orderBy, query, updateDoc,
+  collectionData,
+  CollectionReference,
+  deleteDoc,
+  doc,
+  DocumentData,
+  Firestore,
+  getDoc,
+  orderBy,
+  query,
+  Query,
+  updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthStateService } from '../../shared/data-access/auth-state.service';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 
@@ -15,6 +23,7 @@ export interface Project {
   id: string;
   title: string;
   description: string;
+  creationDate?: number;
 }
 
 // Omitir el campo 'id' al crear un nuevo proyecto
@@ -30,41 +39,51 @@ export class ProjectService {
 
   private _authState = inject(AuthStateService);
 
-  // Referencia a la colección de tareas en Firestore
-  private _collection = collection(this._firestore, PATH);
-
-  private _query = query(
-    this._collection,
-    where('userId', '==', this._authState.currentUser?.uid),
-    orderBy('title', 'asc'),
-  );
+  private _collectionRef?: CollectionReference<DocumentData>;
 
   loading = signal<boolean>(true);
 
-  // Convierte un Observable en un Signal reactivo y inicializa con un array vacío
-  // Actualiza la propiedad id con el idField
-  getProjects = toSignal(
-    (
-      collectionData(this._query, { idField: 'id' }) as Observable<Project[]>
-    ).pipe(
-      tap(() => this.loading.set(false)),
-      catchError((error) => {
-        this.loading.set(false);
-        return throwError(() => error);
-      }),
-    ),
-    {
-      initialValue: [],
-    },
-  );
+  // Devuelve una señal nueva por consumidor: el listener queda ligado al
+  // componente que la usa y se libera al destruirlo. La consulta se crea en
+  // cada llamada para no quedarse con el uid de una sesión anterior.
+  getProjects(): Signal<Project[]> {
+    this.loading.set(true);
+
+    return toSignal(
+      (
+        collectionData(this._query, { idField: 'id' }) as Observable<Project[]>
+      ).pipe(
+        tap(() => this.loading.set(false)),
+        catchError((error) => {
+          this.loading.set(false);
+          return throwError(() => error);
+        }),
+      ),
+      {
+        initialValue: [],
+      },
+    );
+  }
+
+  private get _collection(): CollectionReference<DocumentData> {
+    return (this._collectionRef ??= collection(this._firestore, PATH));
+  }
+
+  private get _query(): Query<DocumentData> {
+    return query(
+      this._collection,
+      where('userId', '==', this._authState.currentUser?.uid),
+      orderBy('title', 'asc'),
+    );
+  }
 
   // Método para crear un nuevo proyecto en Firestore
   public create(projectNew: ProjectCreate) {
     // Agregar un nuevo documento a la colección de proyectos
-   return addDoc(this._collection, {
+    return addDoc(this._collection, {
       ...projectNew,
       userId: this._authState.currentUser?.uid,
-      creationDate: Date.now()
+      creationDate: Date.now(),
     });
   }
 
@@ -72,7 +91,10 @@ export class ProjectService {
   public update(projectUpdate: Partial<Project>, id: string) {
     //Obtener la referencia al documento
     const docRef = doc(this._collection, id);
-    return updateDoc(docRef, {...projectUpdate, userId: this._authState.currentUser?.uid});
+    return updateDoc(docRef, {
+      ...projectUpdate,
+      userId: this._authState.currentUser?.uid,
+    });
   }
 
   // Método para obtener un proyecto específico de Firestore
